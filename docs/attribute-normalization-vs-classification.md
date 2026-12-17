@@ -1,5 +1,7 @@
 # "Clean product data" is two different problems — most tools only solve one
 
+> **Work in progress.** This service is not available for public use yet. Please do not use it or send it any data. Nothing is for sale, new sign-ups are closed, and there is no support or availability promise.
+
 *A guide for merchant-ops teams and feed-tool developers dealing with catalog data from more than one
 source (a Shopify export, a supplier CSV, a marketplace scrape).*
 
@@ -72,7 +74,7 @@ classification is genuinely uncertain, rather than picking the closest-sounding 
 Canonicalization and classification, done right, look different in the output: reliable fields that are
 just *right*, and best-effort fields that are honest about when they're a guess.
 
-## What actually fixes the fabrication problem — and what we measured after fixing it
+## What actually fixes the fabrication problem
 
 The winter-parka example above isn't a one-off worth just disclosing — it's fixable, and worth explaining
 *how*, not just flagging as a risk. The failure happens because the model is asked to recall a ~5,600-node
@@ -83,18 +85,6 @@ existing verification step (a claimed leaf ID is still independently checked aga
 file, and a leaf ID that fails that check now caps the reported confidence rather than leaving a
 confident-looking number next to a `null` ID) — it's a second, complementary fix: retrieval narrows the
 model toward real answers *before* verification catches whatever it still gets wrong.
-
-We measured this against a 12-product evaluation set (both Google and Shopify taxonomies, 24 checks
-total): **22 of 24 checks (91.7%) exact path + leaf-ID matches** — up from 1–2 of 12 checks before
-retrieval-grounding was added, measured on the earlier 6-product version of that set against the same
-two taxonomies. The set sizes differ, so the honest reading of the pair is a direction, not a delta;
-we state both rather than putting the two fractions side by side. The two remaining misses were an
-honest null (correct path, no leaf ID committed — the safe failure mode) and one genuine wrong-path
-pick, not a fabrication. We're publishing the sample size and methodology alongside the number on
-purpose: at least one competitor in this space advertises a specific accuracy figure (99%+) with no
-stated sample size or test methodology attached — a number without a methodology isn't independently
-checkable, which is the same complaint this whole guide makes about unverified taxonomy IDs. Amazon has no comparably complete public taxonomy reference file to
-retrieve against, so classification there stays best-effort rather than retrieval-grounded.
 
 **Test it yourself:** ask any classifier tool not just "how accurate are you" but "on how many products,
 against which taxonomies, and what were the exact misses" — a real methodology survives that question;
@@ -115,8 +105,4 @@ enterprise catalog tools →](./comparison.md)
 ---
 
 *This guide describes the real, disclosed limitations of automated category classification — it isn't a
-claim that any tool (including ours) gets every classification right. The honest answer to "how accurate
-is this" is: reliable for canonicalization; retrieval-grounded and measured (22 of 24 checks, 91.7% —
-12 products × Google + Shopify) for Google and Shopify classification; best-effort, with an honest confidence
-signal, for Amazon and any case retrieval can't ground — and worth verifying against the real taxonomy
-file rather than trusting either the tool or its stated confidence blindly.*
+claim that any tool (including ours) gets every classification right.*
